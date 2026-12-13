@@ -1,68 +1,460 @@
-# AapdaSetu: IncidentSync + SentinelQA
+<div align="center">
 
-**IncidentSync** lets an incident owner pull fire crews, drone pilots, hazmat leads and outside agencies into one
-live incident from a link: no accounts, no install. Everyone sees the same map (drones, crews, hazards, zones),
-live drone video and telemetry with honest freshness labels, orders and alerts with real delivery and
-acknowledgement receipts, voice notes, photo field reports and drone view requests. Late joiners get a catch-up
-summary; reviewers replay and export the immutable record after the incident closes.
+# 🚨 AapdaSetu
 
-**SentinelQA** (`sentinelqa/`) verifies it from the brief's requirements: multi-person Playwright scenarios whose
-oracles compare what each person sees with independent truth (the simulator, fault controls, the test's own action
-ledger), a seeded explorer, JSON/HTML evidence reports, and a blind mutation harness.
+### IncidentSync · SentinelQA
 
-| What | Where |
-|---|---|
-| Run the app | `cp .env.example .env` (set `OWNER_ACCESS_KEY`), `docker compose up -d --build`, open the cockpit port, sign in at `/owner` |
-| Run SentinelQA | start the isolated QA stack (`docker-compose.qa.yml`, header has the command), then `cd sentinelqa && npm ci && npx playwright install chromium && npm run smoke` (or `regression`, `explore -- --seed 7`, `mutation`) |
-| Deploy | [docs/09-deployment-runbook.md](docs/09-deployment-runbook.md) (`deploy/`: HTTPS proxy, prod env, backup/restore) |
-| Security | [docs/08-security-review.md](docs/08-security-review.md) |
-| Design and evidence | [docs/02-architecture.md](docs/02-architecture.md), [docs/01-requirements-matrix.md](docs/01-requirements-matrix.md), [docs/07-sentinelqa.md](docs/07-sentinelqa.md), [docs/freshness-policy.md](docs/freshness-policy.md) |
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1100&color=22C7B8&center=true&vCenter=true&width=850&lines=One+incident.+One+shared+operational+picture.;Coordinate+responders+with+live+field+intelligence.;Verify+the+system+with+independent+evidence." alt="Animated AapdaSetu tagline" />
 
-The rest of this page is the original FlytBase starter guide, which still applies to the drone simulator, video and control panel.
+**A real-time emergency coordination platform, powered by drone intelligence and backed by evidence-driven quality assurance.**
 
----
+[Overview](#-the-big-picture) · [IncidentSync](#-incidentsync--the-live-response-workspace) · [SentinelQA](#-sentinelqa--quality-you-can-prove) · [Architecture](#-inside-the-system) · [Technology](#-technology-stack) · [Run locally](#-run-the-project)
 
-# FlytBase Cockpit
+<br/>
 
-A small drone cockpit that runs on your laptop with one command. It has a live
-map with docks and drones, a telemetry panel, a video feed, and a simulator that
-produces all of the data. You build your feature on top of it.
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111827)
+![TypeScript](https://img.shields.io/badge/TypeScript-typed%20services-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-runtime-339933?logo=nodedotjs&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-realtime-010101?logo=socketdotio&logoColor=white)
+![Cesium](https://img.shields.io/badge/Cesium-geospatial-6CADDF)
+![Docker](https://img.shields.io/badge/Docker-containerized-2496ED?logo=docker&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-testing-2EAD33?logo=playwright&logoColor=white)
 
-Everything runs in Docker. You do not need Node, npm or any account or API key.
-
-Two pages:
-
-| URL | Page | Use it for |
-|---|---|---|
-| http://localhost:4010 | **Cockpit** | The app you extend. Map, telemetry, video. |
-| http://localhost:4000/dashboard | **Control panel** | Add drones, take off, land, video on/off. Faults are tucked away at the bottom. |
-
-This page gets you running and through your first change. The control API,
-fault injection and socket protocol are in [docs/reference.md](docs/reference.md).
-If you are an AI coding agent, also read [AGENTS.md](AGENTS.md).
+</div>
 
 ---
 
-## 1. Prerequisites
+## 🌐 The big picture
 
-You need four things on the machine. Nothing else.
+Emergencies are chaotic. Information often arrives from different people, devices, and locations — while responders still need to make decisions together.
 
-| Need | Details |
-|---|---|
-| **Docker** | macOS: Docker Desktop. Windows: Docker Desktop with the WSL2 backend enabled. Linux: Docker Engine plus the `docker compose` plugin, and your user in the `docker` group (or prefix commands with `sudo`). Start Docker before the next step. |
-| **Git** | To clone the repo. |
-| **Internet** | For the first image build and for map tiles. Everything else runs locally. |
-| **Free ports** | 4000, 4010, 8554, 8889 and 8189 (udp and tcp). |
+**AapdaSetu is designed to turn those disconnected updates into one coordinated incident.** An incident owner brings responders into a shared workspace. Teams see the same operational map, receive drone intelligence, exchange instructions and field reports, and retain a record of what happened. SentinelQA then tests whether that shared experience is actually correct for every participant.
 
-Not needed: Node, npm, accounts, API keys.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛰️ IncidentSync</h3>
+      <strong>Coordinate the response.</strong><br/>
+      A live incident workspace for responders, drone pilots, hazmat leads, and external agencies — joined through a link, without requiring participant accounts or an app installation.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛡️ SentinelQA</h3>
+      <strong>Verify the experience.</strong><br/>
+      A multi-user quality framework that checks what participants see against independent system truth, and produces evidence when something goes wrong.
+    </td>
+  </tr>
+</table>
 
-Check Docker is ready:
+### AapdaSetu in one view
 
-```bash
-docker compose version
+```mermaid
+flowchart LR
+    A[🚨 Incident begins] --> B[🔗 Owner shares incident link]
+    B --> C[👥 Response teams join]
+    C --> D[🗺️ Shared live incident picture]
+    D --> E[🚁 Drone video & telemetry]
+    D --> F[📢 Orders, alerts & acknowledgements]
+    D --> G[📸 Voice notes & field reports]
+    E --> H[🔄 Coordinated response]
+    F --> H
+    G --> H
+    H --> I[📚 Incident record]
+    I --> J[🛡️ SentinelQA verifies workflows]
 ```
 
-## 2. Run it
+> **The central idea:** everyone involved should be able to work from the same incident picture — and the platform should be able to demonstrate that it delivered the right information.
+
+---
+
+## 🎬 The incident story
+
+Imagine a fire incident that needs coordination across the field. The incident owner creates a live incident and shares one link. Fire crews, a drone pilot, a hazmat lead, and supporting agencies join the same workspace.
+
+<div align="center">
+
+| ① CREATE | ② CONNECT | ③ UNDERSTAND | ④ COORDINATE | ⑤ REVIEW |
+|:---:|:---:|:---:|:---:|:---:|
+| 🚨 | 🔗 | 🗺️ | 📡 | 📜 |
+| Incident opened | Teams join | Shared map & live data | Orders and field updates | Replay and export |
+
+</div>
+
+### What each participant gets
+
+| Participant | What they can do in the shared incident |
+|---|---|
+| **Incident owner** | Bring participants into an incident through a shareable link and coordinate the response. |
+| **Fire / field crew** | View the shared operational picture, receive orders, acknowledge alerts, and send field reports. |
+| **Drone pilot** | Contribute drone video and telemetry, and respond to requests for a particular drone view. |
+| **Hazmat lead / partner agency** | Join the same incident context and coordinate alongside other teams. |
+| **Reviewer** | Revisit the incident through its immutable record after it closes. |
+
+### Why the details matter
+
+- **No-install participation:** responders can join from a link without creating an account or installing another application.
+- **One shared map:** drones, crews, hazards, and zones appear in the same geographical context.
+- **Freshness is visible:** telemetry and video are accompanied by freshness labels, so old information is not silently presented as current.
+- **Orders are traceable:** delivery and acknowledgement receipts make it possible to distinguish a sent instruction from an acknowledged one.
+- **Late arrivals can catch up:** joining later does not mean starting without context; participants receive an incident catch-up summary.
+- **The response remains reviewable:** the closed incident can be replayed and its immutable record exported.
+
+---
+
+## 🛰️ IncidentSync — the live response workspace
+
+IncidentSync is the operational side of AapdaSetu. It brings people, field intelligence, communication, and incident history into one shared experience.
+
+### The operational picture
+
+```mermaid
+flowchart TB
+    subgraph FIELD[Field activity]
+      D[🚁 Drones]
+      C[🚒 Response crews]
+      H[⚠️ Hazards & zones]
+      R[📷 Field reports]
+    end
+    subgraph INCIDENT[IncidentSync workspace]
+      MAP[🗺️ Shared live map]
+      TEL[📊 Telemetry with freshness]
+      VID[🎥 Live drone video]
+      MSG[📢 Orders & alerts]
+      ACK[✅ Delivery / acknowledgement receipts]
+      NOTE[🎙️ Voice notes]
+    end
+    D --> MAP
+    C --> MAP
+    H --> MAP
+    D --> TEL
+    D --> VID
+    R --> MAP
+    MSG <--> ACK
+    NOTE --> INCIDENT
+```
+
+### Capability map
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🗺️ Situational awareness</h3>
+      <ul>
+        <li>Shared geographical map</li>
+        <li>Drone, crew, hazard, and zone visibility</li>
+        <li>Live drone telemetry</li>
+        <li>Video with honest freshness labels</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📣 Operational communication</h3>
+      <ul>
+        <li>Orders and alerts</li>
+        <li>Delivery and acknowledgement receipts</li>
+        <li>Voice notes</li>
+        <li>Photo-based field reports</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🚁 Drone collaboration</h3>
+      <ul>
+        <li>Live drone video and telemetry</li>
+        <li>Requests for specific drone views</li>
+        <li>Drone and dock context on the map</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📚 Continuity & accountability</h3>
+      <ul>
+        <li>Catch-up summary for late joiners</li>
+        <li>Incident replay after closure</li>
+        <li>Immutable record export</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+### Example applications
+
+The following are example ways the available capabilities could be used; they are illustrative workflows, not claims of separate pre-built vertical modules.
+
+| Scenario | How the platform can help |
+|---|---|
+| **Fire response** | Keep crews and drone operators aligned around a shared map, aerial video, hazards, and acknowledged instructions. |
+| **Hazmat incident** | Give hazmat leads and supporting agencies a common incident context, with field reports and operational updates in one place. |
+| **Multi-agency emergency** | Bring different responder groups into one incident without requiring every participant to install an application or create an account. |
+| **Drone-assisted assessment** | Use drone view requests, video, and telemetry to share field visibility with the wider response team. |
+| **Post-incident review** | Replay and export the incident record to support review of the response. |
+
+---
+
+## 🛡️ SentinelQA — quality you can prove
+
+A real-time system can look correct on one screen while showing a different or stale view to another participant. Traditional checks that only confirm a page loads or a button responds are not enough for a multi-person incident workflow.
+
+**SentinelQA tests the incident as a group experience.** It runs multi-person Playwright scenarios and compares what each participant sees with independent sources of truth — the simulator, fault controls, and the test's own action ledger.
+
+### From user action to verification evidence
+
+```mermaid
+flowchart TD
+    A[🧪 Test scenario] --> B[👥 Multiple browser participants]
+    B --> C[🖱️ Actions inside the incident]
+    C --> D[👀 Capture each participant's view]
+    D --> E[🔎 Compare with independent truth]
+    E --> F{Assertions satisfied?}
+    F -->|Yes| G[✅ Scenario passes]
+    F -->|No| H[❌ Mismatch recorded]
+    G --> I[📄 JSON / HTML evidence]
+    H --> I
+```
+
+### SentinelQA components
+
+| Component | What it contributes |
+|---|---|
+| **Multi-person Playwright scenarios** | Exercises workflows from the perspective of multiple participants. |
+| **Independent oracles** | Checks participant-visible state against the simulator, fault controls, and the test action ledger. |
+| **Seeded explorer** | Supports reproducible exploratory runs through a supplied seed. |
+| **JSON / HTML reports** | Produces structured test evidence for inspection. |
+| **Blind mutation harness** | Checks whether the test suite can detect deliberately introduced faults. |
+
+### Why independent truth matters
+
+```mermaid
+flowchart LR
+    A[Simulator state] --> T[Independent test oracle]
+    B[Fault controls] --> T
+    C[Test action ledger] --> T
+    D[Participant A view] --> V[Comparison]
+    E[Participant B view] --> V
+    T --> V
+    V --> R[📄 Evidence report]
+```
+
+The test does not treat the application's own display as the only source of truth. It uses independent evidence to check whether the views shown to participants match the expected incident state.
+
+---
+
+## 🧠 Inside the system
+
+AapdaSetu brings together a web cockpit, a real-time backend, a drone-and-dock simulator, a video streaming service, shared protocol types, and a separate verification framework.
+
+### System architecture
+
+```mermaid
+flowchart TB
+    subgraph PEOPLE[People]
+      OWNER[Incident owner]
+      RESP[Responders & partner agencies]
+      PILOT[Drone operators]
+    end
+
+    subgraph APP[IncidentSync application]
+      UI[React cockpit / incident UI]
+      API[Express backend]
+      RT[Socket.IO real-time channel]
+      UI <--> RT
+      RT <--> API
+    end
+
+    subgraph SIM[Simulation & media]
+      DRONE[Drone and dock simulator]
+      VIDEO[MediaMTX video service]
+      PROTO[Shared TypeScript protocol]
+      DRONE <--> API
+      PROTO -. shared types .-> UI
+      PROTO -. shared types .-> API
+      PROTO -. shared types .-> DRONE
+      VIDEO --> UI
+    end
+
+    subgraph QA[SentinelQA verification]
+      PW[Playwright multi-user tests]
+      ORACLE[Independent oracles]
+      REPORT[JSON / HTML reports]
+      PW --> ORACLE --> REPORT
+      PW -. exercises .-> UI
+      ORACLE -. compares .-> DRONE
+    end
+
+    OWNER --> UI
+    RESP --> UI
+    PILOT --> UI
+```
+
+### Real-time information flow
+
+```mermaid
+sequenceDiagram
+    participant Drone as Drone simulator
+    participant Backend as Backend / Socket.IO
+    participant Cockpit as Incident cockpit
+    participant Responder as Responder
+
+    Drone->>Backend: Publish telemetry / state
+    Backend-->>Cockpit: Broadcast real-time updates
+    Cockpit-->>Responder: Update map and telemetry view
+    Responder->>Cockpit: Submit report / acknowledge alert
+    Cockpit->>Backend: Send participant action
+    Backend-->>Cockpit: Deliver updated incident state
+```
+
+### The role of each service
+
+| Service / layer | Responsibility | Main technologies |
+|---|---|---|
+| **Cockpit frontend** | Renders the map, drone information, video, and user interface. | React 18, TypeScript, Vite, Cesium |
+| **Backend** | Provides application APIs, dashboard services, and real-time communication. | Node.js, Express, Socket.IO |
+| **Simulator** | Models drone and dock state machines and produces telemetry for the application. | TypeScript / Node.js |
+| **Video service** | Makes the bundled drone video streams available to the cockpit. | MediaMTX, FFmpeg, WebRTC (WHEP) |
+| **Shared protocol** | Defines types for topics, payloads, and commands shared across services. | TypeScript |
+| **Verification layer** | Automates multi-participant scenarios and checks results against independent truth. | Playwright, Node.js |
+| **Runtime environment** | Builds and runs the services in containers. | Docker, Docker Compose; Nginx for the production-style frontend |
+
+---
+
+## 🧰 Technology stack
+
+<div align="center">
+
+| Frontend & mapping | Backend & realtime | Simulation & media | Testing & infrastructure |
+|:---:|:---:|:---:|:---:|
+| ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111) | ![Node](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=fff) | ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff) | ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=fff) |
+| ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=fff) | ![Express](https://img.shields.io/badge/Express-000?logo=express&logoColor=fff) | ![WebRTC](https://img.shields.io/badge/WebRTC-333?logo=webrtc&logoColor=fff) | ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff) |
+| ![Cesium](https://img.shields.io/badge/Cesium-6CADDF) | ![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=fff) | ![MediaMTX](https://img.shields.io/badge/MediaMTX-video%20server-263238) | ![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=fff) |
+
+</div>
+
+### Stack explained
+
+- **React 18 + TypeScript** — builds the interactive cockpit UI with typed application data.
+- **Vite** — powers the frontend development and build workflow.
+- **Cesium** — provides the geospatial foundation for the map-based cockpit.
+- **Node.js + Express** — runs the backend services and HTTP APIs.
+- **Socket.IO** — carries real-time communication between the backend and connected clients / simulator.
+- **TypeScript protocol package** — keeps topics, payloads, and command contracts consistent across the frontend, backend, and simulator.
+- **MediaMTX + WebRTC (WHEP) + FFmpeg** — supports the drone video-streaming path using the bundled clips.
+- **Playwright** — drives browser-based, multi-participant QA scenarios.
+- **Docker + Docker Compose** — packages and runs the application services consistently.
+- **Nginx** — serves the production-style static frontend in the documented Docker configuration.
+
+---
+
+## 🗂️ Repository map
+
+```text
+project-root/
+│
+├── frontend/                  # React + Cesium cockpit
+│   └── src/
+│       ├── pages/             # Cockpit pages
+│       └── components/        # UI components, including telemetry
+│
+├── backend/                   # Express + Socket.IO services
+│   └── src/
+│
+├── simulator/                 # Drone and dock state machines
+│   └── src/
+│
+├── video/                     # MediaMTX video-streaming setup
+│
+├── protocol/                  # Shared topics, payloads & commands
+│
+├── sentinelqa/                # Playwright QA, exploration & mutation
+│
+├── deploy/                    # Deployment configuration
+├── docs/                      # Requirements, architecture, security & runbooks
+│
+├── docker-compose.yml
+├── docker-compose.qa.yml
+├── .env.example
+└── README.md
+```
+
+### Where to explore
+
+| Want to understand… | Start here |
+|---|---|
+| Product requirements and feature coverage | [`docs/01-requirements-matrix.md`](docs/01-requirements-matrix.md) |
+| System design and service boundaries | [`docs/02-architecture.md`](docs/02-architecture.md) |
+| SentinelQA and its verification approach | [`docs/07-sentinelqa.md`](docs/07-sentinelqa.md) |
+| Security considerations | [`docs/08-security-review.md`](docs/08-security-review.md) |
+| Production deployment | [`docs/09-deployment-runbook.md`](docs/09-deployment-runbook.md) |
+| Telemetry freshness rules | [`docs/freshness-policy.md`](docs/freshness-policy.md) |
+| Control API, faults, socket protocol, and extension points | [`docs/reference.md`](docs/reference.md) |
+
+---
+
+## 🔍 Design principles
+
+These principles describe the behaviours the project is built to support:
+
+| Principle | How it appears in AapdaSetu |
+|---|---|
+| **Shared context** | Responders join the same incident and view the same map-based operational picture. |
+| **Visible freshness** | Drone video and telemetry carry freshness information instead of implying that every value is current. |
+| **Acknowledged communication** | Orders and alerts have delivery and acknowledgement receipts. |
+| **Continuity** | Late participants receive catch-up context; closed incidents remain reviewable. |
+| **Evidence-based verification** | SentinelQA compares participant views against independent truth sources. |
+| **Reproducibility** | Seeded exploration makes selected exploratory runs repeatable. |
+
+---
+
+## 🚀 Run the project
+
+The project-specific AapdaSetu entry point is the incident owner interface. The drone cockpit foundation also has a standalone simulator/control-panel workflow.
+
+<details open>
+<summary><strong>▶ Start AapdaSetu</strong></summary>
+
+1. Create a local environment file and set the owner key:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Set `OWNER_ACCESS_KEY` in `.env` before starting the application.
+
+2. Build and start the services:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Open the configured cockpit port and sign in at `/owner`.
+
+For deployment configuration, HTTPS proxy setup, production environment, and backup / restore, see [`docs/09-deployment-runbook.md`](docs/09-deployment-runbook.md).
+
+</details>
+
+<details>
+<summary><strong>🧪 Run SentinelQA</strong></summary>
+
+Start the isolated QA stack using `docker-compose.qa.yml` and its documented command, then run:
+
+```bash
+cd sentinelqa
+npm ci
+npx playwright install chromium
+npm run smoke
+```
+
+Other available suites:
+
+```bash
+npm run regression
+npm run explore -- --seed 7
+npm run mutation
+```
+
+</details>
+
+<details>
+<summary><strong>🚁 Run the standalone drone cockpit foundation</strong></summary>
+
+The cockpit foundation can be run with Docker Compose Watch. This workflow is useful when working on the drone simulator, video, or control panel.
 
 ```bash
 git clone https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon.git
@@ -70,151 +462,72 @@ cd flytbase-ahc-swe-qa-hackathon
 docker compose watch
 ```
 
-The first run builds the images and takes a few minutes. When the log says
-`Watch enabled`, open http://localhost:4010. Leave that terminal running: it
-also syncs your code edits into the containers (section 5). Stop with `Ctrl+C`.
+When the logs show `Watch enabled`, open:
 
-Have Node 20 and prefer running without Docker? See [Running without Docker](#running-without-docker).
+- Cockpit: <http://localhost:4010>
+- Control panel: <http://localhost:4000/dashboard>
 
-## 3. Check it works
+The first build downloads images and requires internet access. Docker, Git, and free ports `4000`, `4010`, `8554`, `8889`, and `8189` (TCP/UDP) are required. Node.js and npm are not required for this Docker workflow.
 
-You should see all three of these within about 30 seconds:
+</details>
 
-1. The badge in the top bar says **socket connected**.
-2. Four drones (**Drone 1** to **Drone 4**), each with its dock, are in the device list and on the map. Select one; battery,
-   altitude and speed in the telemetry panel have numbers, not dashes.
-3. The video tile plays a looping aerial clip and its label says **live**. Each
-   drone plays a different clip, so switching drones changes the footage.
-
-Now open the control panel at http://localhost:4000/dashboard in a second tab and press
-**Take off** on Drone 1. In the cockpit the status pill goes
-`taking_off` → `in_flight`, the drone climbs to 30 m and flies at 10 m/s in a
-straight line, drawing a track on the map. Press **Land** to bring it down
-where it is.
-
-If any step fails, see [Troubleshooting](#7-troubleshooting).
-
-## 4. Your first change
-
-Keep `docker compose watch` running and the cockpit open. Three steps, each
-smaller than the last one looks.
-
-**Step 1: change a label (30 seconds).** Open
-`frontend/src/pages/CockpitPage.tsx` and change the text `FlytBase Cockpit` in
-the header to anything. Save. The browser tab updates without a reload.
-
-**Step 2: show a value that already arrives (2 minutes).** The battery payload
-carries a `temperature` that the panel does not show. Open
-`frontend/src/components/TelemetryPanel.tsx`, find the `rows` array and add:
-
-```ts
-{ label: 'Battery temp', value: fmt(drone?.battery?.temperature, '°C', 0), testid: 'telemetry-battery-temp' },
-```
-
-Save. A new row shows `30 °C`. Everything the simulator sends is already in
-the store as `data[deviceId][attribute]`; a panel just reads it.
-
-**Step 3: add a value end to end (5 minutes).** Add a link-quality percentage
-to the heartbeat. Three files, one line each:
-
-1. `protocol/src/index.ts`, in `HeartbeatPayload` (optional, because docks send heartbeats too):
-   ```ts
-   link_quality?: number;
-   ```
-2. `simulator/src/drone.ts`, replace the `return` line inside `heartbeat()`:
-   ```ts
-   const away = distanceM(this.home, { latitude: this.latitude, longitude: this.longitude });
-   return { connected: true, system_time: now, device_heartbeat_timestamp: now, link_quality: Math.max(0, Math.round(100 - away / 50)) };
-   ```
-3. `frontend/src/components/TelemetryPanel.tsx`, in `rows`:
-   ```ts
-   { label: 'Link', value: fmt(drone?.heartbeat?.link_quality, '%', 0), testid: 'telemetry-link' },
-   ```
-
-Save all three. The simulator and backend containers restart (a second or
-two), the panel shows `Link 100 %`, and it drops as the drone flies away from
-its dock. That is the whole pattern: type it in `protocol`, produce it in
-`simulator`, read it in `frontend`. Commands, faults and new panels follow the
-same three-file shape; see [Where to add things](docs/reference.md#where-to-add-things).
-
-## 5. Editing code
-
-Save the file. That is all.
-
-| You change | What happens |
-|---|---|
-| `frontend/src/**` | Browser updates in place, no reload |
-| `backend/src/**` | Backend container restarts, 1 to 2 s |
-| `simulator/src/**` | Simulator container restarts, 1 to 2 s |
-| `protocol/src/**` | All three above |
-| a `package.json` | That image is rebuilt, about a minute |
-
-Useful commands:
+<details>
+<summary><strong>🛠️ Useful development commands</strong></summary>
 
 ```bash
-docker compose logs -f backend               # logs of one service
-docker compose up --build                    # run without file syncing
-docker compose -f docker-compose.yml up --build   # production-style images (static frontend behind nginx)
-docker compose down                          # stop everything
+# Follow backend logs
+docker compose logs -f backend
+
+# Rebuild and start services
+docker compose up --build
+
+# Production-style frontend behind Nginx
+docker compose -f docker-compose.yml up --build
+
+# Stop services
+docker compose down
 ```
 
-## 6. What is in the repo
+With the standalone cockpit's `docker compose watch` workflow, frontend edits update in the browser, while backend and simulator edits restart their containers. Protocol changes affect the dependent services; changing a `package.json` triggers an image rebuild.
 
-```
-flytbase-ahc-swe-qa-hackathon/
-├── frontend/       Cockpit UI. React 18 + Vite + Cesium. Served by nginx on :4010.
-├── backend/        Express + socket.io on :4000. Fans telemetry out to browsers,
-│                   exposes the control API, serves the control panel.
-├── simulator/      Drone and dock state machines. Publishes telemetry to the backend.
-├── video/          MediaMTX. Streams one of four bundled clips per drone over WebRTC (WHEP) on :8889.
-├── protocol/       TypeScript types shared by all of the above: topics, payloads, commands.
-├── docs/reference.md  Control API, faults, socket protocol, where to add things.
-├── docker-compose.yml
-└── .env.example    Every setting, with its default.
-```
+</details>
 
-How data flows:
+<details>
+<summary><strong>🧯 Troubleshooting</strong></summary>
 
-```
- Browser :4010            Backend :4000                    Simulator (internal :4100)
-┌──────────────┐ socket.io ┌──────────────┐ socket.io /sim ┌──────────────────┐
-│ Cockpit      │◄─────────►│ Express +    │◄──────────────│ N docks + drones │
-│ React+Cesium │           │ socket.io    │  HTTP control  │ takeoff / land   │
-└──────────────┘           │ + dashboard  │───────────────►│ fixed heading    │
-       │ WebRTC (WHEP)     └──────┬───────┘                └──────────────────┘
-       ▼                          │ MediaMTX API
-┌──────────────┐                  ▼
-│ Video :8889  │◄─────── one looping clip stream per drone (ffmpeg inside MediaMTX)
-└──────────────┘
-```
-
-Each folder has its own README with more detail.
-
-## 7. Troubleshooting
-
-| Symptom | Cause and fix |
+| Symptom | Check |
 |---|---|
-| Map is black or blank | Tiles need internet. Try `MAP_TILES=osm` in `.env`. |
-| Video tile says `off` | `docker compose logs video backend`. Start it from the control panel. |
-| Video stays black on Windows | Docker Desktop needs WSL2. Ports 8889 and 8189 (udp and tcp) must be free. |
-| Windows: `frontend` restarts with `99-cockpit-config.sh: not found` | The clone has CRLF line endings. Pull the latest `main` (it ships `.gitattributes` and a Dockerfile fix) and run `docker compose build --no-cache frontend`. |
-| Badge says `socket disconnected` | Backend not up yet. `curl localhost:4000/api/health`. |
-| Port 4010 or 4000 already in use | Change `ports:` in `docker-compose.yml` and `API_URL` in `.env`. |
-| Changes not showing up | Use `docker compose watch`, not `up`. Or rebuild that service: `docker compose up --build -d frontend`. |
-| Everything is weird | `docker compose down && docker compose up --build`. Nothing persists between restarts. |
+| Map is blank | Map tiles require internet. Try `MAP_TILES=osm` in `.env`. |
+| Video is off | Inspect `docker compose logs video backend` and start video from the control panel. |
+| Video is black on Windows | Verify Docker Desktop uses WSL2 and that ports `8889` and `8189` (TCP/UDP) are available. |
+| Socket is disconnected | Check backend health with `curl localhost:4000/api/health`. |
+| Port is already in use | Change the relevant port mapping in `docker-compose.yml` and update `API_URL` in `.env`. |
+| Changes do not appear | Use `docker compose watch` or rebuild the affected service. |
+| Frontend has a line-ending startup error | Check CRLF line endings; use the current repository `.gitattributes` / Dockerfile fix and rebuild the frontend without cache. |
 
-## Running without Docker
+</details>
 
-If you already have Node 20, the backend, simulator and frontend can run with
-npm. Only the video server stays in Docker.
+---
 
-```bash
-npm install
-docker compose up -d video
-npm run dev
-```
+## 💡 What makes the project interesting
 
-`npm run dev` starts all three with colour-coded logs. The cockpit is then on
-http://localhost:5173 and the control panel on http://localhost:4000/dashboard.
-Hot reload works the same way. If the video tile says `off`, the video
-container is not running.
+AapdaSetu brings together several engineering challenges that are usually considered separately:
+
+- **Real-time collaboration:** multiple participants need a consistent view of a changing incident.
+- **Geospatial visualization:** drones, crews, hazards, and zones need to be understood in a shared map context.
+- **Streaming and telemetry:** video and device data need to reach the cockpit with clear freshness information.
+- **Operational messaging:** instructions need delivery and acknowledgement visibility, not just a send action.
+- **Multi-user correctness:** the experience must remain consistent across different participants.
+- **Independent quality verification:** test results need to be checked against sources beyond the UI itself.
+
+That combination makes AapdaSetu more than a dashboard: it is a coordinated incident workflow paired with a way to verify that workflow.
+
+---
+
+<div align="center">
+
+## 🚨 One incident. One connected response. One verifiable record.
+
+**AapdaSetu — Connecting responders, synchronizing intelligence, and verifying every action.**
+
+</div>
